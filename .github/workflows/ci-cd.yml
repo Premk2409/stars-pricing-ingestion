@@ -13,10 +13,10 @@ permissions:
 
 env:
   GCP_PROJECT_ID: stella-upm-proj
-  GCP_REGION: us-central1
-  ARTIFACT_REGISTRY: us-central1-docker.pkg.dev/stella-upm-proj/stars-pricing-repo
+  GCP_REGION: asia-south1
+  ARTIFACT_REGISTRY: asia-south1-docker.pkg.dev/stella-upm-proj/stars-pricing-repo
   SERVICE_NAME: stars-pricing-ingestion
-  IMAGE_NAME: us-central1-docker.pkg.dev/stella-upm-proj/stars-pricing-repo/stars-pricing-ingestion
+  IMAGE_NAME: asia-south1-docker.pkg.dev/stella-upm-proj/stars-pricing-repo/stars-pricing-ingestion
   WIF_PROVIDER: projects/912904661812/locations/global/workloadIdentityPools/github-pool/providers/github-provider
   WIF_SERVICE_ACCOUNT: sa-github-actions@stella-upm-proj.iam.gserviceaccount.com
 
@@ -54,7 +54,7 @@ jobs:
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
+        run: gcloud auth configure-docker asia-south1-docker.pkg.dev --quiet
 
       - name: Build and Push Docker Image
         run: |
@@ -69,7 +69,7 @@ jobs:
             --region ${GCP_REGION} \
             --platform managed \
             --service-account sa-stars-pricing-pilot@${GCP_PROJECT_ID}.iam.gserviceaccount.com \
-            --set-env-vars SPRING_PROFILES_ACTIVE=gcp,BIGQUERY_PROJECT_ID=upm-common-proj,BIGQUERY_DATASET=pricing_mart,BIGQUERY_MOCK_MODE=false,SPRING_DATASOURCE_URL="jdbc:postgresql:///stars_pricing?cloudSqlInstance=stella-upm-proj:us-central1:stars-pricing-db-pilot&socketFactory=com.google.cloud.sql.postgres.SocketFactory",SPRING_DATASOURCE_USERNAME=stars_app_user \
+            --set-env-vars SPRING_PROFILES_ACTIVE=gcp,BIGQUERY_PROJECT_ID=upm-common-proj,BIGQUERY_DATASET=pricing_mart,BIGQUERY_MOCK_MODE=false,SPRING_DATASOURCE_URL="jdbc:postgresql:///stars_pricing?cloudSqlInstance=stella-upm-proj:${GCP_REGION}:stars-pricing-db-pilot&socketFactory=com.google.cloud.sql.postgres.SocketFactory",SPRING_DATASOURCE_USERNAME=stars_app_user \
             --set-secrets SPRING_DATASOURCE_PASSWORD=stars-db-password:latest \
-            --add-cloudsql-instances stella-upm-proj:us-central1:stars-pricing-db-pilot \
+            --add-cloudsql-instances stella-upm-proj:${GCP_REGION}:stars-pricing-db-pilot \
             --quiet
