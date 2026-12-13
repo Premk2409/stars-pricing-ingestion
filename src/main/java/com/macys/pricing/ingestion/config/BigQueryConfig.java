@@ -13,10 +13,11 @@ public class BigQueryConfig {
 
     private static final Logger log = LoggerFactory.getLogger(BigQueryConfig.class);
 
-    @Value("${pricing.ingestion.gcp-project-id:upm-common-proj}")
-    private String gcpProjectId;
+    // Compute / Job Project (Where query execution jobs run and are billed)
+    @Value("${pricing.ingestion.job-project-id:stella-upm-proj}")
+    private String jobProjectId;
 
-    @Value("${pricing.ingestion.mock-mode:true}")
+    @Value("${pricing.ingestion.mock-mode:false}")
     private boolean mockMode;
 
     @Bean
@@ -27,9 +28,9 @@ public class BigQueryConfig {
         }
 
         try {
-            log.info("Initializing Google Cloud BigQuery client for project: {}", gcpProjectId);
+            log.info("Initializing Google Cloud BigQuery client with compute job project: {}", jobProjectId);
             return BigQueryOptions.newBuilder()
-                    .setProjectId(gcpProjectId)
+                    .setProjectId(jobProjectId)
                     .build()
                     .getService();
         } catch (Exception e) {
