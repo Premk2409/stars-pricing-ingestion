@@ -23,7 +23,7 @@ spring:
 pricing:
   ingestion:
     gcp-project-id: ${BIGQUERY_PROJECT_ID:upm-common-proj}
-    bigquery-dataset: ${BIGQUERY_DATASET:pricing_mart}
+    bigquery-dataset: ${BIGQUERY_DATASET:upm_pricing_ds}
     batch-size: 500
     mock-mode: ${BIGQUERY_MOCK_MODE:true} # Automatically fallback to mock BQ data if no GCP credentials
     views:
