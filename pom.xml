@@ -67,6 +67,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Google Cloud SQL Socket Factory -->
+        <dependency>
+            <groupId>com.google.cloud.sql</groupId>
+            <artifactId>postgres-socket-factory</artifactId>
+            <version>1.20.0</version>
+        </dependency>
+
         <!-- Google Cloud BigQuery SDK -->
         <dependency>
             <groupId>com.google.cloud</groupId>
