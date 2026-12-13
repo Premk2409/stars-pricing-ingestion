@@ -8,7 +8,7 @@ spring:
       on-profile: gcp
 
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql:///stars_pricing?cloudSqlInstance=stella-upm-proj:asia-south1:stars-pricing-db-pilot&socketFactory=com.google.cloud.sql.postgres.SocketFactory}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql:///stars_pricing?cloudSqlInstance=stella-upm-proj:asia-south1:stars-pricing-postgres&socketFactory=com.google.cloud.sql.postgres.SocketFactory}
     username: ${SPRING_DATASOURCE_USERNAME:stars_app_user}
     password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: org.postgresql.Driver
