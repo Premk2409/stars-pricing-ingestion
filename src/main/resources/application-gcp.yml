@@ -1,6 +1,6 @@
 # GCP Cloud Configuration Profile for stars-pricing-ingestion
 server:
-  port: 8081
+  port: ${PORT:8080}
 
 spring:
   config:
