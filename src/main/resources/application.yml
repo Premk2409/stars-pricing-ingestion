@@ -1,0 +1,40 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: stars-pricing-ingestion
+  threads:
+    virtual:
+      enabled: true
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pricing_db}
+    username: ${SPRING_DATASOURCE_USERNAME:pricing_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:pricing_password}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    show-sql: false
+
+pricing:
+  ingestion:
+    gcp-project-id: ${BIGQUERY_PROJECT_ID:upm-common-proj}
+    bigquery-dataset: ${BIGQUERY_DATASET:pricing_mart}
+    batch-size: 500
+    mock-mode: ${BIGQUERY_MOCK_MODE:true} # Automatically fallback to mock BQ data if no GCP credentials
+    views:
+      product: v_product_master
+      colorway: v_colorway_master
+      upc: v_upc_master
+      pricing: v_price_events_ledger
+      rules: v_pricing_rules
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
