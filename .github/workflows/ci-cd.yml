@@ -3,8 +3,6 @@ name: CI/CD - Stars Pricing Ingestion
 on:
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -43,35 +41,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Keyless Auth via Workload Identity Federation (Enterprise Compliant)
+      # 1. Keyless Auth via Workload Identity Federation
       - name: Authenticate to Google Cloud (Workload Identity)
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ env.WIF_PROVIDER }}
           service_account: ${{ env.WIF_SERVICE_ACCOUNT }}
 
+      # 2. Set up Cloud SDK & Docker
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Configure Docker for Artifact Registry
         run: gcloud auth configure-docker asia-south1-docker.pkg.dev --quiet
 
+      # 3. Build & Push Image
       - name: Build and Push Docker Image
         run: |
           docker build -t ${IMAGE_NAME}:${{ github.sha }} -t ${IMAGE_NAME}:latest .
           docker push ${IMAGE_NAME}:${{ github.sha }}
           docker push ${IMAGE_NAME}:latest
 
+      # 4. Deploy Serverless Cloud Run (scales to 0 when idle)
       - name: Deploy to Cloud Run
         run: |
           gcloud run deploy ${SERVICE_NAME} \
             --image ${IMAGE_NAME}:${{ github.sha }} \
             --region ${GCP_REGION} \
             --platform managed \
+            --allow-unauthenticated \
             --service-account sa-stars-pricing@${GCP_PROJECT_ID}.iam.gserviceaccount.com \
-            --set-env-vars SPRING_PROFILES_ACTIVE=gcp,BIGQUERY_PROJECT_ID=upm-common-proj,BIGQUERY_DATASET=upm_pricing_ds,BIGQUERY_MOCK_MODE=false,SPRING_DATASOURCE_URL="jdbc:postgresql:///stars_pricing?cloudSqlInstance=stella-upm-proj:${GCP_REGION}:stars-pricing-postgres&socketFactory=com.google.cloud.sql.postgres.SocketFactory&sslmode=disable",SPRING_DATASOURCE_USERNAME=stars_app_user \
-            --set-secrets SPRING_DATASOURCE_PASSWORD=stars-db-password:latest \
-            --add-cloudsql-instances stella-upm-proj:${GCP_REGION}:stars-pricing-postgres \
+            --set-env-vars SPRING_PROFILES_ACTIVE=gcp \
+            --min-instances 0 \
+            --max-instances 1 \
+            --memory 1Gi \
             --cpu-boost \
             --timeout 300 \
             --quiet
