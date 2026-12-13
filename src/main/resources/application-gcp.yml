@@ -1,0 +1,37 @@
+# GCP Cloud Configuration Profile for stars-pricing-ingestion
+server:
+  port: 8081
+
+spring:
+  config:
+    activate:
+      on-profile: gcp
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql:///stars_pricing?cloudSqlInstance=stella-upm-proj:asia-south1:stars-pricing-db-pilot&socketFactory=com.google.cloud.sql.postgres.SocketFactory}
+    username: ${SPRING_DATASOURCE_USERNAME:stars_app_user}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 3
+      connection-timeout: 30000
+
+pricing:
+  ingestion:
+    gcp-project-id: ${BIGQUERY_PROJECT_ID:upm-common-proj}
+    bigquery-dataset: ${BIGQUERY_DATASET:upm_pricing_ds}
+    batch-size: 500
+    mock-mode: ${BIGQUERY_MOCK_MODE:false}
+    views:
+      product: v_product_master
+      colorway: v_colorway_master
+      upc: v_upc_master
+      pricing: sku_pricing_daily_snapshot
+      rules: v_pricing_rules
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
