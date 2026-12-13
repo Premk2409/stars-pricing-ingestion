@@ -72,6 +72,6 @@ jobs:
             --set-env-vars SPRING_PROFILES_ACTIVE=gcp,BIGQUERY_PROJECT_ID=upm-common-proj,BIGQUERY_DATASET=upm_pricing_ds,BIGQUERY_MOCK_MODE=false,SPRING_DATASOURCE_URL="jdbc:postgresql:///stars_pricing?cloudSqlInstance=stella-upm-proj:${GCP_REGION}:stars-pricing-postgres&socketFactory=com.google.cloud.sql.postgres.SocketFactory",SPRING_DATASOURCE_USERNAME=stars_app_user \
             --set-secrets SPRING_DATASOURCE_PASSWORD=stars-db-password:latest \
             --add-cloudsql-instances stella-upm-proj:${GCP_REGION}:stars-pricing-postgres \
-            --startup-cpu-boost \
+            --cpu-boost \
             --timeout 300 \
             --quiet
